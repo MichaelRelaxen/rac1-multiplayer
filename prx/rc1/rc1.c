@@ -1,4 +1,5 @@
 #include "rc1.h"
+#include "rc1/game/Vendor.h"
 #include "common.h"
 
 #include <lib/memory.h>
@@ -460,6 +461,8 @@ void rc1_init() {
     SHK_BIND_HOOK(bink_do_frame, bink_do_frame_hook);
     SHK_BIND_HOOK(perform_save_action, perform_save_action_hook);
     SHK_BIND_HOOK(init_gameplay, init_gameplay_hook);
+
+    vendor_init();
 
     MULTI_LOG("Bound hooks\n");
 }

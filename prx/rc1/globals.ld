@@ -59,3 +59,21 @@ latin_glyph_sizes = 0x736c50;
 
 screen_projection_map_x = 0x966b10;
 screen_projection_map_y = 0x966b14;
+
+
+gadgets = 0x721000;
+vendor = 0xE5A650;
+vendor_price_table = 0x737D30;
+purchasable_vendor_items = 0x71FB2C;
+persuader_unlocked = 0x96C163;
+spinning_vendor_moby_origin = 0x0738870;
+vendor_selection_changed = 0xE5A9D3;
+ammo_cnts = 0x96c0ac;
+purchase_confirmed = 0xE5AA41;
+ammo_quantity = 0xE5A95C;
+ammo_adjust = 0xE5AA42;
+pad_held = 0x964B00;
+ammo_decrease = 0xE5A954;
+ammo_increase = 0xE5A958;
+pad_pressed = 0x964B04;
+drone_device_purchased = 0x96BCD5;
