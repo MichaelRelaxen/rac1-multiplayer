@@ -132,13 +132,15 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
     int oClass = gadgets[item].oClass;
 
     // no clue man
+    /*
     u8* viewState = (u8*)0x8FA564;
     void** vt = *(void***)viewState;
     if (viewState[0x11] == 0x81 && ((*(u32*)(viewState+0x14) >> 1) & 1) == 0)
         ((void(*)(void*))vt[6])(viewState);
     ((void(*)(void*))vt[6])(viewState);
     *(int*)(viewState + 0x1A8C) += 2;
-
+    */
+   
     // vendor hack entry ---------------------------------------
     CUSTOM_VENDOR_ITEM* customItem = VENDHACK_getCustomItem(item);
     if(customItem)
