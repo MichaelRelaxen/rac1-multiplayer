@@ -136,6 +136,9 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
     else 
         LoadGadgetMobyModel(oClass, -1);
 
+        
+    // MENU MOBY 1: Preview in top left corner box.
+    // What a fucking waste of time could've just put the chicken
     InitMobyInstance(&menuMoby[1], oClass);
     menuMoby[1].draw_distance = 0x40;
     menuMoby[1].collision = 0;
@@ -182,6 +185,35 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
     menuMoby[1].animation_frame = 0;
     UpdateMobyFrameData(&menuMoby[1]);
     SetMobyLights(&menuMoby[1], 0x202020, 0xe, 0xe, 0);
+
+
+    int fuckassOclass = (*(int*)&DAT_00739240 + vendor.rows[vendor.selectedIndex].item * 0x40);
+    // MENU MOBY 2: ?????????????
+    if(fuckassOclass != 0) {
+        InitMobyInstance(&menuMoby[2], fuckassOclass);
+        menuMoby[2].draw_distance = 0x40;
+        PostUpdateMoby(&menuMoby[2]);
+        SetMobyLights(&menuMoby[2], 0x202020, 0xe,0xe,0);
+    }
+
+    // MENU MOBY 3: SPIN?
+    InitMobyInstance(&menuMoby[3],oClass);
+    menuMoby[3].draw_distance = 0x40;
+    menuMoby[3].collision = 0;
+    
+    PostUpdateMoby(&menuMoby[3]);
+    MB_snapAnim(&menuMoby[3],0,0);
+    
+    if(1 < (menuMoby[3].p_class->seq_cnt)) {
+        MB_snapAnim(&menuMoby[3],1,0);
+    }
+
+    menuMoby[3].field34_0x58 = 0.0f;
+    menuMoby[3].animation_frame = 0;
+    UpdateMobyFrameData(&menuMoby[3]);
+    menuMoby[3].mode_bits |= 256; // LOCK ROTATION
+    SetMobyLights(&menuMoby[3], 0x202020, 0xe, 0xe, 0);
+
 
     vendor_selection_changed = 0;
     // SHK_CALL_HOOK(vendor_SpawnPreviewMoby_hook);
