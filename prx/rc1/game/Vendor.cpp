@@ -433,7 +433,7 @@ void vendor_DrawBuyButton(Moby* vendorMoby, int width, int height) // og functio
 
         if(helpmsg != 0) {
             char* str = msg_string(helpmsg);
-            draw_text_opt(&opt, 0x80f0f0f0, str, -1, 1.0f);
+            draw_text_opt(&opt, RGBA(0xf0,0xf0,0xf0,0x80), str, -1, 1.0f);
         }
     }
 
