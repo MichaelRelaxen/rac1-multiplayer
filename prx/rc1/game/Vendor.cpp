@@ -138,13 +138,13 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
     if(item == 0x18) // drone device has its own override
         oClass = 479;
     else if (customItem == 0) // DONT LOAD A NORMAL MOBY VIA THIS FUNCTION.
-        load_gadget_weapon_model(oClass, -1);
+        load_gadget_moby_model(oClass, -1);
     // ---------------------------------------------------------
 
         
     // MENU MOBY 1: Preview in top left corner box.
     // What a fucking waste of time could've just put the chicken
-    InitMobyInstance(&menuMoby[1], oClass);
+    init_moby(&menuMoby[1], oClass);
     menuMoby[1].draw_distance = 0x40;
     menuMoby[1].collision = 0;
 
@@ -201,14 +201,14 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
 
     // MENU MOBY 2: ?????????????
     if(fuckassOclass != 0) {
-        InitMobyInstance(&menuMoby[2], fuckassOclass);
+        init_moby(&menuMoby[2], fuckassOclass);
         menuMoby[2].draw_distance = 0x40;
         post_update_moby(&menuMoby[2]);
         set_moby_lights(&menuMoby[2], 0x202020, 0xe,0xe,0);
     }
 
     // MENU MOBY 3: SPIN?
-    InitMobyInstance(&menuMoby[3],oClass);
+    init_moby(&menuMoby[3],oClass);
     menuMoby[3].draw_distance = 0x40;
     menuMoby[3].collision = 0;
     

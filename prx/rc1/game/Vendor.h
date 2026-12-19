@@ -28,6 +28,7 @@ SHK_FUNCTION_DEFINE_STATIC_1(0x16bc20, void, vendor_copy_scroll_string, char*, t
 SHK_FUNCTION_DEFINE_STATIC_1(0x16c4e8, void, vendor_play_dude_speech, int, event);
 SHK_FUNCTION_DEFINE_STATIC_2(0x0c8b28, void, hud_set_entry, int, id, int, value);
 SHK_FUNCTION_DEFINE_STATIC_1(0x0fc620, int, random_int, int, max);
+SHK_FUNCTION_DEFINE_STATIC_2(0x0e0854, void, load_gadget_moby_model, int, o_class, int, target); 
 
 struct GADGET {          // 0x721000
     int nameHelpId;
