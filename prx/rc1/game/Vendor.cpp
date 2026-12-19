@@ -126,7 +126,65 @@ SHK_HOOK(void, vendor_SetScrollText_hook, char*);
 
 void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
 { 
-    SHK_CALL_HOOK(vendor_SpawnPreviewMoby_hook);
+    Moby* menuMoby = vendor.pMenuMoby;
+
+    int item = vendor.rows[vendor.selectedIndex].item;
+    int oClass = gadgets[item].oClass;
+
+    if(item == 18) // drone device
+        oClass = 479;
+    else 
+        LoadGadgetMobyModel(oClass, -1);
+
+    InitMobyInstance(&menuMoby[1], oClass);
+    menuMoby[1].draw_distance = 0x40;
+    menuMoby[1].collision = 0;
+
+    int selected = vendor.selectedIndex;
+    Moby* vendorMoby = vendor.pVendorMoby;
+
+    Vec4* rMtx = vendorMoby->transform;
+    Vec4* origin = &spinning_vendor_moby_origin;
+
+    // Mtx3 mult
+    menuMoby[1].position.x = rMtx[0].x * origin->x 
+                           + rMtx[1].x * origin->y
+                           + rMtx[2].x * origin->z
+                           + vendorMoby->position.x;
+
+    menuMoby[1].position.y = rMtx[0].y * origin->x 
+                           + rMtx[1].y * origin->y
+                           + rMtx[2].y * origin->z
+                           + vendorMoby->position.y;
+                        
+
+    menuMoby[1].position.z = rMtx[0].z * origin->x 
+                           + rMtx[1].z * origin->y
+                           + rMtx[2].z * origin->z
+                           + vendorMoby->position.z;
+
+    menuMoby[1].position.w = rMtx[0].w * origin->x 
+                           + rMtx[1].w * origin->y
+                           + rMtx[2].w * origin->z
+                           + origin->w;
+
+    menuMoby[1].rotation.x = 0.0f;
+    menuMoby[1].rotation.y = 0.0f;
+    menuMoby[1].rotation.z = vendorMoby->rotation.z;
+
+    PostUpdateMoby(&menuMoby[1]);
+    MB_snapAnim(&menuMoby[1], 0,0);
+    if(1 < (menuMoby[1].p_class)->seq_cnt) {
+        MB_snapAnim(&menuMoby[1], 1, 0);
+    }
+
+    menuMoby[1].field34_0x58 = 0.0f;
+    menuMoby[1].animation_frame = 0;
+    UpdateMobyFrameData(&menuMoby[1]);
+    SetMobyLights(&menuMoby[1], 0x202020, 0xe, 0xe, 0);
+
+    vendor_selection_changed = 0;
+    // SHK_CALL_HOOK(vendor_SpawnPreviewMoby_hook);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -307,6 +365,7 @@ static char* CUSTOM_ITEM_SCROLL_MSGS[] = {
 
 void vendor_SetScrollText(char* text) // @ 0x16BC20
 { 
+    // Override all scrolling messages with custom ones. 
     int random = MB_randInt(CUSTOM_MSG_CNT);
     text = (char*)CUSTOM_ITEM_SCROLL_MSGS[random];
 

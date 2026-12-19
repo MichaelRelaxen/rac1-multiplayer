@@ -95,8 +95,9 @@ extern GADGET gadgets[37];
 extern VENDOR_PRICE vendor_price_table[37];
 extern u8 purchasable_vendor_items[12];
 extern u8 persuader_unlocked;
+extern Vec4 spinning_vendor_moby_origin;
+extern u8 vendor_selection_changed;
 
-extern u8 g_vendorSelChanged;
 extern int g_Language;
 extern u8* g_viewmatrix;
 extern int g_weaponAmmo[];

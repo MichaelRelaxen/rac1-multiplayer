@@ -66,10 +66,9 @@ vendor = 0xE5A650;
 vendor_price_table = 0x737D30;
 purchasable_vendor_items = 0x71FB2C;
 persuader_unlocked = 0x96C163;
+spinning_vendor_moby_origin = 0x0738870;
+vendor_selection_changed = 0xE5A9D3;
 
-
-
-g_vendorSelChanged = 0xE5A9D3;
 g_Language = 0x969C74;
 g_viewmatrix = 0x8FA564;
 g_weaponAmmo = 0x96C0AC;
