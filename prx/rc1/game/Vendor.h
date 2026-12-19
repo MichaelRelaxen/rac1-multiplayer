@@ -97,10 +97,11 @@ extern u8 purchasable_vendor_items[12];
 extern u8 persuader_unlocked;
 extern Vec4 spinning_vendor_moby_origin;
 extern u8 vendor_selection_changed;
+extern int ammo_cnts[];
 
 extern int g_Language;
 extern u8* g_viewmatrix;
-extern int g_weaponAmmo[];
+
 extern int g_ammoBoughtCounts[];
 extern u32 g_padHudHeld;
 extern u32 g_padHudPressed;

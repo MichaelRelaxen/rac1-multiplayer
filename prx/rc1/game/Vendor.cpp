@@ -2,6 +2,7 @@
 #include <lib/types.h>
 #include "rc1/game/Moby.h"
 #include "rc1/game/Vendor.h"
+#include "rc1.h"
 
 using namespace vendor_game;
 
@@ -379,7 +380,64 @@ void vendor_PurchaseHandler()  // og function @ 0x16CC50
 
 void vendor_DrawBuyButton(Moby* vendorMoby, int width, int height) // og function @ 0x170CF0
 { 
-    SHK_CALL_HOOK(vendor_DrawBuyButton_hook, vendorMoby, width, height);
+    int helpmsg;
+    u32 ammoprice;
+
+    if(vendor.state == 0) {
+        helpmsg = 0x5234; // "Buy"
+    }
+    else{
+        u32 isammo = vendor.rows[vendor.selectedIndex].isAmmo;
+        int item = vendor.rows[vendor.selectedIndex].item;
+
+        if ((isammo == '\x01') && vendor_price_table[item].maxAmmoCnt <= (int)(&ammo_cnts[0])[item]) {
+            helpmsg = 0x5233; // "Back"
+        }
+
+
+        else if (isammo == '\x01')
+        {
+            if(vendor.lastVendorWasPda == 0)
+                ammoprice = vendor_price_table[vendor.rows[vendor.selectedIndex].item].ammoPrice;
+            else 
+                ammoprice = vendor_price_table[vendor.rows[vendor.selectedIndex].item].ammoDiscount;
+
+            helpmsg = 0x5233; // "Back"
+
+            if (ammoprice <= player_bolts) {
+                helpmsg = 0x5234; // "Buy"
+            }
+        }
+        else {
+            int gadgetprice;
+            if(persuader_unlocked == 0) {
+                gadgetprice = vendor_price_table[vendor.rows[vendor.selectedIndex].item].gadgetPrice;
+            }
+            else {
+                gadgetprice = vendor_price_table[vendor.rows[vendor.selectedIndex].item].gadgetDiscount;
+            }
+            helpmsg = 0x5233; // "Back"
+
+            if(gadgetprice <= player_bolts) {
+                helpmsg = 0;
+            }
+        }
+
+        TextOpt opt;
+        opt.y_max = height;
+        opt.x_max = width;
+        opt.x = width >> 1;
+        opt.y = (height >> 1) - 7;
+        opt.line_spacing = 16;
+        opt.flags = 1;
+
+        if(helpmsg != 0) {
+            char* str = msg_string(helpmsg);
+            draw_text_opt(&opt, 0x80f0f0f0, str, -1, 1.0f);
+        }
+    }
+
+    // SHK_CALL_HOOK(vendor_DrawBuyButton_hook, vendorMoby, width, height);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
