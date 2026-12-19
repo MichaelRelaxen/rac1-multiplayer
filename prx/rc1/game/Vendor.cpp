@@ -131,7 +131,7 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
     int item = vendor.rows[vendor.selectedIndex].item;
     int oClass = gadgets[item].oClass;
 
-    if(item == 18) // drone device
+    if(item == 0x18) // drone device
         oClass = 479;
     else 
         LoadGadgetMobyModel(oClass, -1);
@@ -187,7 +187,7 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
     SetMobyLights(&menuMoby[1], 0x202020, 0xe, 0xe, 0);
 
 
-    int fuckassOclass = (*(int*)&DAT_00739240 + vendor.rows[vendor.selectedIndex].item * 0x40);
+    int fuckassOclass = *(int*)(0x739240 + item * 0x40);
     // MENU MOBY 2: ?????????????
     if(fuckassOclass != 0) {
         InitMobyInstance(&menuMoby[2], fuckassOclass);
