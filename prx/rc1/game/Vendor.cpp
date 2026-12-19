@@ -407,7 +407,7 @@ void vendor_DrawWeaponStrings() // original function @ 0x170490
 
 ///////////////////////////////////////////////////////////////////////////////
 
-SHK_HOOK(void, vendor_PurchaseHandler_hook);
+extern "C" SHK_HOOK(void, vendor_PurchaseHandler_hook);
 void vendor_PurchaseHandler()  // og function @ 0x16CC50
 {
     if (vendor.state == 0)
@@ -561,7 +561,7 @@ static char* CUSTOM_ITEM_SCROLL_MSGS[] = {
 
 #define CUSTOM_MSG_CNT 4
 
-SHK_HOOK(void, vendor_SetScrollText_hook, char*);
+extern "C" SHK_HOOK(void, vendor_SetScrollText_hook, char*);
 void vendor_SetScrollText(char* text) // @ 0x16BC20
 { 
     // Override all scrolling messages with custom ones since it'll otherwise show garbage.
