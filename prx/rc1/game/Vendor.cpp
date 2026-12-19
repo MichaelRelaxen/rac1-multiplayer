@@ -156,49 +156,52 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
         oClass = customItem->oClass;
 
 
-    // These items dont have their oclasses defined in their gadget entry
-    switch(item) {
-		case 0x02:  // Heli-pack
-			oClass = 0x47a;
-			break;
-		case 0x03:  // Thruster-pack
-			oClass = 0x260;
-			break;
-		case 0x04:  // Hydro-pack
-			oClass = 0x261;
-			break;
-		case 0x05: // Sonic summoner
-			oClass = 0x1b1;
-			break;
-		case 0x06: // O2 Mask
-			oClass = 0x509;
-			break;
-		case 0x07: // Pilots helmet
-			oClass = 0x50a;
-			break;
-		case 0x1c: // Mangeboots
-			oClass = 0xad;
-			break;
-		case 0x1d: // Grindboots
-			oClass = 0xc3;
-			break;
-		case 0x1e: // Hoverboard
-			oClass = 0x10e;
-			break;
-		case 0x21: // MapOMatic
-			oClass = 0x266;
-			break;
-		case 0x22: // Bolt Grabber
-			oClass = 0x26a;
-			break;
-		case 0x23: // Persuader
-			oClass = 0x197;
-			break;
-		case 0x18:  // Drone-device
-			oClass = 0x1df;
-			break;
+    // LOL
+    // These should not be allowed to go through the load_gadget_moby_model function, or else it crashes.
+    if (item == 0x18 || item == 0x23 || item == 0x22 || item == 0x21 || item == 0x1e || item == 0x1d || item == 0x1c || item == 0x07 || item < 0x07) {
+        switch (item) {
+        case 0x02:  // Heli-pack
+            oClass = 0x47a;
+            break;
+        case 0x03:  // Thruster-pack
+            oClass = 0x260;
+            break;
+        case 0x04:  // Hydro-pack
+            oClass = 0x261;
+            break;
+        case 0x05: // Sonic summoner
+            oClass = 0x1b1;
+            break;
+        case 0x06: // O2 Mask
+            oClass = 0x509;
+            break;
+        case 0x07: // Pilots helmet
+            oClass = 0x50a;
+            break;
+        case 0x1c: // Mangeboots
+            oClass = 0xad;
+            break;
+        case 0x1d: // Grindboots
+            oClass = 0xc3;
+            break;
+        case 0x1e: // Hoverboard
+            oClass = 0x10e;
+            break;
+        case 0x21: // MapOMatic
+            oClass = 0x266;
+            break;
+        case 0x22: // Bolt Grabber
+            oClass = 0x26a;
+            break;
+        case 0x23: // Persuader
+            oClass = 0x197;
+            break;
+        case 0x18:  // Drone-device
+            oClass = 0x1df;
+            break;
+        }
     }
-    if (customItem == 0) // DONT LOAD A NORMAL MOBY VIA THIS FUNCTION.
+    else if (customItem == 0) // DONT LOAD A NORMAL MOBY VIA THIS FUNCTION.
         load_gadget_moby_model(oClass, -1);
     // ---------------------------------------------------------
 
