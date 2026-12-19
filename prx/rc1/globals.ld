@@ -59,3 +59,27 @@ latin_glyph_sizes = 0x736c50;
 
 screen_projection_map_x = 0x966b10;
 screen_projection_map_y = 0x966b14;
+
+
+gadgets = 0x721000;
+vendor = 0xE5A650;
+vendor_price_table = 0x737D30;
+purchasable_vendor_items = 0x71FB2C;
+persuader_unlocked = 0x96C163;
+
+
+
+g_vendorSelChanged = 0xE5A9D3;
+g_Language = 0x969C74;
+g_viewmatrix = 0x8FA564;
+g_weaponAmmo = 0x96C0AC;
+g_ammoBoughtCounts = 0xA0F51C;
+g_padHudHeld = 0x964B00;
+g_padHudPressed = 0x964B04;
+g_padConfirmMask = 0x902ED4;
+g_vendorPurchaseConfirmed = 0xE5AA41;
+g_vendorAmmoAdjustable = 0xE5AA42;
+g_vendorAmmoQuantity = 0xE5A95C;
+g_vendorAmmoDecreaseHeld = 0xE5A954;
+g_vendorAmmoIncreaseHeld = 0xE5A958;
+g_vendorItem18Purchased = 0x96BCD5;

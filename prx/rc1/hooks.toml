@@ -91,3 +91,27 @@ replaced_instr = "stdu r1, -0x80(r1)"
 [_moby_get_damage]
 addr = 0x10675c
 replaced_instr = "cmpwi cr1, r5, 0x0"
+
+[vendor_SpawnPreviewMoby_hook]
+addr = 0x16c6b8
+replaced_instr = "stdu r1, -0xa0(r1)"
+
+[vendor_DrawWeaponIcons_hook]
+addr = 0x17007c
+replaced_instr = "stdu r1, -0xd0(r1)"
+
+[vendor_DrawWeaponStrings_hook]
+addr = 0x170490
+replaced_instr = "stdu r1, -0x1e0(r1)"
+
+[vendor_PurchaseHandler_hook]
+addr = 0x16cc50
+replaced_instr = "stdu r1, -0xa0(r1)"
+
+[vendor_DrawBuyButton_hook]
+addr = 0x170cf0
+replaced_instr = "stdu r1, -0xc0(r1)"
+
+[vendor_SetScrollText_hook]
+addr = 0x16bc20
+replaced_instr = "stdu r1, -0x80(r1)"
