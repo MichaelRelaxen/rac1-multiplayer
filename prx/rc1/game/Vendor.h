@@ -98,20 +98,15 @@ extern u8 persuader_unlocked;
 extern Vec4 spinning_vendor_moby_origin;
 extern u8 vendor_selection_changed;
 extern int ammo_cnts[];
+extern u8 purchase_confirmed;
+extern int ammo_quantity;
+extern u8 ammo_adjust;
+extern u32 pad_held;
+extern int ammo_decrease;
+extern int ammo_increase;
+extern u32 pad_pressed;
 
-extern int g_Language;
-extern u8* g_viewmatrix;
-
-extern int g_ammoBoughtCounts[];
-extern u32 g_padHudHeld;
-extern u32 g_padHudPressed;
-extern u32 g_padConfirmMask;
-extern u8 g_vendorPurchaseConfirmed;
-extern u8 g_vendorAmmoAdjustable;
-extern int g_vendorAmmoQuantity;
-extern int g_vendorAmmoDecreaseHeld;
-extern int g_vendorAmmoIncreaseHeld;
-extern u8 g_vendorItem18Purchased;
+extern u8 drone_device_purchased;
 
 #ifdef __cplusplus
 extern "C" {
