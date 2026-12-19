@@ -126,7 +126,7 @@ SHK_HOOK(void, vendor_SetScrollText_hook, char*);
 
 void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
 { 
-    // SHK_CALL_HOOK(vendor_SpawnPreviewMoby_hook);
+    SHK_CALL_HOOK(vendor_SpawnPreviewMoby_hook);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -289,7 +289,7 @@ void vendor_PurchaseHandler()  // og function @ 0x16CC50
 
 void vendor_DrawBuyButton(Moby* vendorMoby, int width, int height) // og function @ 0x170CF0
 { 
-    // SHK_CALL_HOOK(vendor_DrawBuyButton_hook, vendorMoby, width, height);
+    SHK_CALL_HOOK(vendor_DrawBuyButton_hook, vendorMoby, width, height);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -298,11 +298,17 @@ static char* CUSTOM_ITEM_SCROLL_MSGS[] = {
     "HAHAHAHAHAHA PLS BUY THIS",
     "UMMMM",
     "I LOVE YOU. HERE IS MY GIFT TO YOU. MERRY CHRISTMAS. HAPPY BIRTHDAY.",
+    "TEST MESSAGE! TEST MESSAGE! . . . . YEAH",
+    "WOW YOU FOUND THE SECRET MESSAGE HAVE A COOKIE"
 };
+
+#define CUSTOM_MSG_CNT 5
 
 
 void vendor_SetScrollText(char* text) // @ 0x16BC20
 { 
+    int random = MB_randInt(CUSTOM_MSG_CNT);
+    text = (char*)CUSTOM_ITEM_SCROLL_MSGS[random];
 
     SHK_CALL_HOOK(vendor_SetScrollText_hook, text);
 }
