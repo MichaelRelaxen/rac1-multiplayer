@@ -126,7 +126,7 @@ SHK_HOOK(void, vendor_SetScrollText_hook, char*);
 
 void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
 { 
-    SHK_CALL_HOOK(vendor_SpawnPreviewMoby_hook);
+    // SHK_CALL_HOOK(vendor_SpawnPreviewMoby_hook);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -289,7 +289,7 @@ void vendor_PurchaseHandler()  // og function @ 0x16CC50
 
 void vendor_DrawBuyButton(Moby* vendorMoby, int width, int height) // og function @ 0x170CF0
 { 
-    SHK_CALL_HOOK(vendor_DrawBuyButton_hook, vendorMoby, width, height);
+    // SHK_CALL_HOOK(vendor_DrawBuyButton_hook, vendorMoby, width, height);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
