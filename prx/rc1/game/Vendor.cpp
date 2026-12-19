@@ -611,6 +611,19 @@ void vendor_SetScrollText(char* text) // @ 0x16BC20
     SHK_CALL_HOOK(vendor_SetScrollText_hook, text);
 }
 
+
+/////////////////////////////////////////////////////////////////////////////
+// Fix crash that occurs if there's junk data where the vendor stores moby data
+// The crash only occurred if the first item in the vendor was unsupported items/gadgets like helmets and boots
+// Junk data can come from playing a pre-rendered movie. They store the movie data in the same location as some vendor data.
+
+extern "C" SHK_HOOK(void, vendor_Spawn_hook, Moby*);
+void vendor_Spawn(Moby* pMoby) {
+    SHK_CALL_HOOK(vendor_Spawn_hook, pMoby);
+
+    memset(*(void**)0xE5A664, 0, 0x100 * 5);
+}
+
 /////////////////////////////////////////////////////////////////////////////
 
 void vendor_init() {
@@ -621,6 +634,7 @@ void vendor_init() {
     SHK_BIND_HOOK(vendor_DrawWeaponStrings_hook, vendor_DrawWeaponStrings);
     SHK_BIND_HOOK(vendor_PurchaseHandler_hook, vendor_PurchaseHandler);
     SHK_BIND_HOOK(vendor_SetScrollText_hook, vendor_SetScrollText);
+    SHK_BIND_HOOK(vendor_Spawn_hook, vendor_Spawn);
 }
 
 //////////////////////////////////////////////////////////////////////////////

@@ -111,3 +111,7 @@ replaced_instr = "stdu r1, -0xa0(r1)"
 [vendor_SetScrollText_hook]
 addr = 0x16bc20
 replaced_instr = "stdu r1, -0x80(r1)"
+
+[vendor_Spawn_hook]
+addr = 0x16a8f0
+replaced_instr = "stdu r1, -0xb0(r1)"
