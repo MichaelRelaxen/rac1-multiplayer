@@ -2,7 +2,7 @@
 #include <lib/types.h>
 #include "rc1/game/Moby.h"
 #include "rc1/game/Vendor.h"
-#include "rc1.h"
+#include <rc1/rc1.h>
 
 using namespace vendor_game;
 
