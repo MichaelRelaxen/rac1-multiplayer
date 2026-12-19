@@ -155,9 +155,9 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
     if(customItem)
         oClass = customItem->oClass;
 
-
-
     // LOL
+    // These should not be allowed to go through the load_gadget_moby_model function, or else it crashes.
+    // NOT VERY PRETTY BUT IT'S OKAY, I THINK.
     if(item == 0x18 || item == 0x23 || item == 0x22 || item == 0x21 || item == 0x1e || item == 0x1d || item == 0x1c || item == 0x07 || item < 0x07) {
             switch(item) {
 		case 0x02:  // Heli-pack
