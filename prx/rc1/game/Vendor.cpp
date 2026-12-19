@@ -11,10 +11,10 @@ using namespace vendor_game;
 typedef struct CUSTOM_VENDOR_ITEM {
     int idx;
     int icon;
-    int helpid;
     int oClass;
     int baseprice;
     int discount;
+    char string[32];
 } CUSTOM_VENDOR_ITEM;
 
 // Only 12 items in the vendor registry table, so we only register 12 custom items.
@@ -43,13 +43,37 @@ int add_custom_vendor_item_def(CUSTOM_VENDOR_ITEM* customItem) {
     CustomItems[CustomCnt++] = *customItem;
     return 1;
 }
+// TEST ITEMS: Remove this.
+// TODO: Implement this for the server.
+
+// Chicken moby is probably the only reliable moby to place in the vendor as it is on every level.
+static CUSTOM_VENDOR_ITEM CUSTOM_ITEMS_TEST[] = {
+    //    item  icon moby  bolts  discount.
+        { 0x24, 117, 270,  1000,  800,  "Zoomerator 6700" },
+        { 0x25, 118, 270,  2500,  2000, "Raritanium" },
+        { 0x26, 119, 270,  5000,  4000, "Codebot" },
+        { 0x27, 120, 270,  10000, 8000, "Persuader" },
+        { 0x28, 10,  270,  2000,  9999, "Gold Bolt 37" },
+        { 0x29, 217, 270,  1000,  67,   "Kalebo III Infobot"},
+        { 0x2a, 134, 270,  1666,  1337, "Fish" }
+};
+
+static void setup_custom_item_list() {
+    for (int i = 0; i < (int)(sizeof(CUSTOM_ITEMS_TEST) / sizeof(CUSTOM_ITEMS_TEST[0])); i++)
+        add_custom_vendor_item_def(&CUSTOM_ITEMS_TEST[i]);
+}
+
+///////////////////////////////////////////////////////////////////////////////
+
+int USE_OLD_VENDOR_BEHAVIOUR = 0;
 
 //-----------------------------------------------------------------------------------------
 // new functions written into the replacements.
 
+// If this function returns false, then anything that calls the vendhack hooks should default to original behavior.
 static CUSTOM_VENDOR_ITEM* vendhack_get_custom_item(int item) {
     if (item < 0x24) // 0x23 is the last "real" item in the list.
-        return 0; 
+        return 0;
 
     for (int i = 0; i < CustomCnt; i++) {
         if (CustomItems[i].idx == item)
@@ -71,11 +95,8 @@ static int vendhack_get_icon_frame(int item, int frame) {
 static char* vendhack_get_item_name(int item) {
     CUSTOM_VENDOR_ITEM* customItem = vendhack_get_custom_item(item);
 
-    if (customItem) 
-        return msg_string(customItem->helpid); 
-        // TODO:
-        // This could probably be changed to allow for fully custom strings,
-        // but I don't know how that would work with the server stuff.
+    if (customItem)
+        return customItem->string;
 
     return msg_string(gadgets[item].nameHelpId);
 }
@@ -105,7 +126,7 @@ static void vendhack_purchase(int item) {
             break;
 
         if ((purchasable_vendor_items[i] & 0x3F) == item) {
-            purchasable_vendor_items[i] = item | 0x40;
+            purchasable_vendor_items[i] = item | 0x40; // 0x40 is bit for "purchased"
             break;
         }
     }
@@ -116,14 +137,14 @@ static void vendhack_purchase(int item) {
 //-----------------------------------------------------------------------------------------
 // reimplementations.
 
-extern "C" {
-
-
-
-    
-SHK_HOOK(void, vendor_SpawnPreviewMoby_hook);
+extern "C" SHK_HOOK(void, vendor_SpawnPreviewMoby_hook);
 void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
-{ 
+{
+    if (USE_OLD_VENDOR_BEHAVIOUR) {
+        SHK_CALL_HOOK(vendor_SpawnPreviewMoby_hook);
+        return;
+    }
+
     Moby* menuMoby = vendor.pMenuMoby;
 
     int item = vendor.rows[vendor.selectedIndex].item;
@@ -131,17 +152,17 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
 
     // vendor hack entry ---------------------------------------
     CUSTOM_VENDOR_ITEM* customItem = vendhack_get_custom_item(item);
-    if(customItem)
+    if (customItem)
         oClass = customItem->oClass;
 
 
-    if(item == 0x18) // drone device has its own override
+    if (item == 0x18) // drone device has its own override
         oClass = 479;
     else if (customItem == 0) // DONT LOAD A NORMAL MOBY VIA THIS FUNCTION.
         load_gadget_moby_model(oClass, -1);
     // ---------------------------------------------------------
 
-        
+
     // MENU MOBY 1: Preview in top left corner box.
     // What a fucking waste of time could've just put the chicken
     init_moby(&menuMoby[1], oClass);
@@ -155,34 +176,34 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
     Vec4* origin = &spinning_vendor_moby_origin;
 
     // Mtx3 mult
-    menuMoby[1].position.x = rMtx[0].x * origin->x 
-                           + rMtx[1].x * origin->y
-                           + rMtx[2].x * origin->z
-                           + vendorMoby->position.x;
+    menuMoby[1].position.x = rMtx[0].x * origin->x
+        + rMtx[1].x * origin->y
+        + rMtx[2].x * origin->z
+        + vendorMoby->position.x;
 
-    menuMoby[1].position.y = rMtx[0].y * origin->x 
-                           + rMtx[1].y * origin->y
-                           + rMtx[2].y * origin->z
-                           + vendorMoby->position.y;
-                        
+    menuMoby[1].position.y = rMtx[0].y * origin->x
+        + rMtx[1].y * origin->y
+        + rMtx[2].y * origin->z
+        + vendorMoby->position.y;
 
-    menuMoby[1].position.z = rMtx[0].z * origin->x 
-                           + rMtx[1].z * origin->y
-                           + rMtx[2].z * origin->z
-                           + vendorMoby->position.z;
 
-    menuMoby[1].position.w = rMtx[0].w * origin->x 
-                           + rMtx[1].w * origin->y
-                           + rMtx[2].w * origin->z
-                           + origin->w;
+    menuMoby[1].position.z = rMtx[0].z * origin->x
+        + rMtx[1].z * origin->y
+        + rMtx[2].z * origin->z
+        + vendorMoby->position.z;
+
+    menuMoby[1].position.w = rMtx[0].w * origin->x
+        + rMtx[1].w * origin->y
+        + rMtx[2].w * origin->z
+        + origin->w;
 
     menuMoby[1].rotation.x = 0.0f;
     menuMoby[1].rotation.y = 0.0f;
     menuMoby[1].rotation.z = vendorMoby->rotation.z;
 
     post_update_moby(&menuMoby[1]);
-    moby_snap_anim(&menuMoby[1], 0,0);
-    if(1 < (menuMoby[1].p_class)->seq_cnt) {
+    moby_snap_anim(&menuMoby[1], 0, 0);
+    if (1 < (menuMoby[1].p_class)->seq_cnt) {
         moby_snap_anim(&menuMoby[1], 1, 0);
     }
 
@@ -195,28 +216,28 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
     int fuckassOclass = *(int*)(0x739240 + item * 0x40);
 
     // vendor hack entry ---------------------------------------
-    if(customItem)
+    if (customItem)
         fuckassOclass = 0;
     // ---------------------------------------------------------
 
     // MENU MOBY 2: ?????????????
-    if(fuckassOclass != 0) {
+    if (fuckassOclass != 0) {
         init_moby(&menuMoby[2], fuckassOclass);
         menuMoby[2].draw_distance = 0x40;
         post_update_moby(&menuMoby[2]);
-        set_moby_lights(&menuMoby[2], 0x202020, 0xe,0xe,0);
+        set_moby_lights(&menuMoby[2], 0x202020, 0xe, 0xe, 0);
     }
 
     // MENU MOBY 3: SPIN?
-    init_moby(&menuMoby[3],oClass);
+    init_moby(&menuMoby[3], oClass);
     menuMoby[3].draw_distance = 0x40;
     menuMoby[3].collision = 0;
-    
+
     post_update_moby(&menuMoby[3]);
-    moby_snap_anim(&menuMoby[3],0,0);
-    
-    if(1 < (menuMoby[3].p_class->seq_cnt)) {
-        moby_snap_anim(&menuMoby[3],1,0);
+    moby_snap_anim(&menuMoby[3], 0, 0);
+
+    if (1 < (menuMoby[3].p_class->seq_cnt)) {
+        moby_snap_anim(&menuMoby[3], 1, 0);
     }
 
     menuMoby[3].field34_0x58 = 0.0f;
@@ -233,11 +254,16 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
 ///////////////////////////////////////////////////////////////////////////////
 
 
-SHK_HOOK(void, vendor_DrawWeaponIcons_hook);
+extern "C" SHK_HOOK(void, vendor_DrawWeaponIcons_hook);
 void vendor_DrawWeaponIcons() // og function @ 0x17007C
-{ 
+{
+    if (USE_OLD_VENDOR_BEHAVIOUR) {
+        SHK_CALL_HOOK(vendor_DrawWeaponIcons_hook);
+        return;
+    }
+
     // Non scroll state
-    if(vendor.row_count < 8) {
+    if (vendor.row_count < 8) {
         int selectedX = vendor.selectedIndex * 0x38;
 
         // movable
@@ -248,7 +274,7 @@ void vendor_DrawWeaponIcons() // og function @ 0x17007C
         int xpos = 0xc;
         u32 icon;
 
-        if(0 < vendor.row_count) {
+        if (0 < vendor.row_count) {
             do {
 
                 // vendor hack entry ---------------------------------------
@@ -257,73 +283,77 @@ void vendor_DrawWeaponIcons() // og function @ 0x17007C
                 else
                     icon = vendhack_get_icon_frame(vendor.rows[idx].item, 0);
                 // -----------------------------------------------------------
-                
+
                 draw_sprite(icon, xpos, 6, 0x30, 0x30, 0x80);
 
                 idx += 1;
                 xpos += 0x38;
-            } while(idx < vendor.row_count);
-            }
+            } while (idx < vendor.row_count);
         }
-        // Scroll state
+    }
+    // Scroll state
+    else {
+        if (vendor.scroll < 0) {
+            vendor.scroll += 4;
+        }
+        else if (vendor.scroll < 1) {
+            // centered
+            draw_effect_tex(0xb0, 2, 0x38, 0x38, 0, 0, 0x10, 0x10, 0x80ffffff, get_effect_tex(0x16)); // white outline
+            draw_effect_tex(0xb2, 4, 0x34, 0x34, 0, 0, 0x10, 0x10, 0x80000000, get_effect_tex(0x16)); // black
+        }
         else {
-            if(vendor.scroll < 0) {
-                vendor.scroll += 4;
-            }
-            else if (vendor.scroll < 1) {
-                // centered
-                draw_effect_tex(0xb0, 2, 0x38, 0x38, 0, 0, 0x10, 0x10, 0x80ffffff, get_effect_tex(0x16)); // white outline
-                draw_effect_tex(0xb2, 4, 0x34, 0x34, 0, 0, 0x10, 0x10, 0x80000000, get_effect_tex(0x16)); // black
-            }
-            else {
-                vendor.scroll += -4;
-            }
-
-            int idx = -2;
-            int xpos = vendor.scroll + -100;
-            u32 icon;
-
-            do { 
-                int rowIdx = (vendor.row_count * 2 + idx + vendor.selectedIndex - 3) % vendor.row_count;
-                
-                // vendor hack entry ---------------------------------------
-                if(vendor.rows[rowIdx].isAmmo == 1) 
-                    icon = vendhack_get_icon_frame(vendor.rows[rowIdx].item, 2);
-                else
-                    icon = vendhack_get_icon_frame(vendor.rows[rowIdx].item, 0);
-                // ----------------------------------------------------------
-            
-                draw_sprite(icon, xpos, 6, 0x30, 0x30, 0x80808080);
-                idx += 1;
-                xpos += 0x38;
-            } while(idx < 9);
+            vendor.scroll += -4;
         }
+
+        int idx = -2;
+        int xpos = vendor.scroll + -100;
+        u32 icon;
+
+        do {
+            int rowIdx = (vendor.row_count * 2 + idx + vendor.selectedIndex - 3) % vendor.row_count;
+
+            // vendor hack entry ---------------------------------------
+            if (vendor.rows[rowIdx].isAmmo == 1)
+                icon = vendhack_get_icon_frame(vendor.rows[rowIdx].item, 2);
+            else
+                icon = vendhack_get_icon_frame(vendor.rows[rowIdx].item, 0);
+            // ----------------------------------------------------------
+
+            draw_sprite(icon, xpos, 6, 0x30, 0x30, 0x80808080);
+            idx += 1;
+            xpos += 0x38;
+        } while (idx < 9);
     }
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-static void formatBolts(char* buff, int price) 
+static void formatBolts(char* buff, int price)
 {
-    if (price < 1000) 
+    if (price < 1000)
         sprintf(buff, "%d", price);
 
-    else 
+    else
         sprintf(buff, "%d,%03d", price / 1000, price % 1000);
-    
+
 }
 
 #define PRICE_TBL_SELECTED vendor_price_table[vendor.rows[vendor.selectedIndex].item]
 
-SHK_HOOK(void, vendor_DrawWeaponStrings_hook);
+extern "C" SHK_HOOK(void, vendor_DrawWeaponStrings_hook);
 void vendor_DrawWeaponStrings() // original function @ 0x170490
-{ 
+{
+    if (USE_OLD_VENDOR_BEHAVIOUR) {
+        SHK_CALL_HOOK(vendor_DrawWeaponStrings_hook);
+        return;
+    }
+
     char pricebuff[128];
 
     Moby* menuMoby = vendor.pMenuMoby;
     mb_add_to_drawlist(&menuMoby[1], 1);
     mb_add_to_drawlist(&menuMoby[0], 1);
-    
+
     // vendor hack entry ---------------------------------------
     int gadgetHelpId = gadgets[vendor.rows[vendor.selectedIndex].item].nameHelpId;
     int item = vendor.rows[vendor.selectedIndex].item;
@@ -331,10 +361,10 @@ void vendor_DrawWeaponStrings() // original function @ 0x170490
     // ---------------------------------------------------------
 
     // Prints ammo label for gadget.
-    if(vendor.rows[vendor.selectedIndex].isAmmo == 0x01) {
+    if (vendor.rows[vendor.selectedIndex].isAmmo == 0x01) {
         char* gadgetName = msg_string(gadgetHelpId); /* print gadget name */
         font_print_scaled(6.0f, 8.0f, 0x80f0f0f0, gadgetName, -1, 1.0f);
-        font_print_small_left(0x18, 0x18, 0x80f0f0f0, "Ammo", -1); 
+        font_print_small_left(0x18, 0x18, 0x80f0f0f0, "Ammo", -1);
 
         // Print ammo price.
         int ammoPrice = PRICE_TBL_SELECTED.ammoPrice;
@@ -342,16 +372,16 @@ void vendor_DrawWeaponStrings() // original function @ 0x170490
         font_print_small_right(0x76, 0x65, 0x80f0f0f0, pricebuff, -1);
 
         // persuader discount on ammo
-        if(vendor.lastVendorWasPda != 0)
+        if (vendor.lastVendorWasPda != 0)
         {
             int len = font_length(pricebuff, -1);
-            draw_flat_rect(0x75 - len,0x6d,0x7b,0x70,0x20959544,0);
-            draw_flat_rect(0x76 - len,0x6d,0x7a,0x70,0x30959544,0);
-            draw_flat_rect(0x77 - len,0x6d,0x79,0x70,0x40959544,0);
-            draw_flat_rect(0x78 - len,0x6d,0x78,0x70,0x50959544,0);
-            draw_flat_rect(0x79 - len,0x6d,0x77,0x70,0x60959544,0);
-            draw_flat_rect(0x7a - len,0x6d,0x76,0x70,0x70959544,0);
-            draw_flat_rect(0x7b - len,0x6d,0x75,0x70,0x80959544,0);
+            draw_flat_rect(0x75 - len, 0x6d, 0x7b, 0x70, 0x20959544, 0);
+            draw_flat_rect(0x76 - len, 0x6d, 0x7a, 0x70, 0x30959544, 0);
+            draw_flat_rect(0x77 - len, 0x6d, 0x79, 0x70, 0x40959544, 0);
+            draw_flat_rect(0x78 - len, 0x6d, 0x78, 0x70, 0x50959544, 0);
+            draw_flat_rect(0x79 - len, 0x6d, 0x77, 0x70, 0x60959544, 0);
+            draw_flat_rect(0x7a - len, 0x6d, 0x76, 0x70, 0x70959544, 0);
+            draw_flat_rect(0x7b - len, 0x6d, 0x75, 0x70, 0x80959544, 0);
 
             // there seems to be some weird redunant check in the original code
             // testing this to see if that can be simplified 
@@ -367,7 +397,7 @@ void vendor_DrawWeaponStrings() // original function @ 0x170490
         // vendor hack entry ---------------------------------------
         //char* gadgetName = msg_string(gadgetHelpId); /* print gadget name */
         char* gadgetName = vendhack_get_item_name(item);
-        
+
         font_print_scaled(6.0f, 8.0f, 0x80f0f0f0, gadgetName, -1, 1.0f);
 
         int basePrice;
@@ -380,15 +410,15 @@ void vendor_DrawWeaponStrings() // original function @ 0x170490
         formatBolts(pricebuff, basePrice);
         font_print_small_right(0x76, 0x65, 0x80f0f0f0, pricebuff, -1);
 
-        if(persuader_unlocked) {
+        if (persuader_unlocked) {
             int len = font_length(pricebuff, -1);
-            draw_flat_rect(0x75 - len,0x6d,0x7b,0x70,0x20959544,0);
-            draw_flat_rect(0x76 - len,0x6d,0x7a,0x70,0x30959544,0);
-            draw_flat_rect(0x77 - len,0x6d,0x79,0x70,0x40959544,0);
-            draw_flat_rect(0x78 - len,0x6d,0x78,0x70,0x50959544,0);
-            draw_flat_rect(0x79 - len,0x6d,0x77,0x70,0x60959544,0);
-            draw_flat_rect(0x7a - len,0x6d,0x76,0x70,0x70959544,0);
-            draw_flat_rect(0x7b - len,0x6d,0x75,0x70,0x80959544,0);
+            draw_flat_rect(0x75 - len, 0x6d, 0x7b, 0x70, 0x20959544, 0);
+            draw_flat_rect(0x76 - len, 0x6d, 0x7a, 0x70, 0x30959544, 0);
+            draw_flat_rect(0x77 - len, 0x6d, 0x79, 0x70, 0x40959544, 0);
+            draw_flat_rect(0x78 - len, 0x6d, 0x78, 0x70, 0x50959544, 0);
+            draw_flat_rect(0x79 - len, 0x6d, 0x77, 0x70, 0x60959544, 0);
+            draw_flat_rect(0x7a - len, 0x6d, 0x76, 0x70, 0x70959544, 0);
+            draw_flat_rect(0x7b - len, 0x6d, 0x75, 0x70, 0x80959544, 0);
 
             // vendor hack entry ---------------------------------------
             if (customItem)
@@ -398,7 +428,7 @@ void vendor_DrawWeaponStrings() // original function @ 0x170490
             /////////////////////////////////////////////////////////////
 
             formatBolts(pricebuff, basePrice);
-            font_print_small_right(0x76,0x55,0x80f0f0f0,pricebuff,-1);
+            font_print_small_right(0x76, 0x55, 0x80f0f0f0, pricebuff, -1);
 
         }
     }
@@ -410,6 +440,11 @@ void vendor_DrawWeaponStrings() // original function @ 0x170490
 extern "C" SHK_HOOK(void, vendor_PurchaseHandler_hook);
 void vendor_PurchaseHandler()  // og function @ 0x16CC50
 {
+    if (USE_OLD_VENDOR_BEHAVIOUR) {
+        SHK_CALL_HOOK(vendor_PurchaseHandler_hook);
+        return;
+    }
+
     if (vendor.state == 0)
         return;
 
@@ -462,9 +497,9 @@ void vendor_PurchaseHandler()  // og function @ 0x16CC50
 
         vendor.state = 2;
     }
-    
+
     else if (vendor.state == 2) {
-        if ((pad_pressed & Triangle) == 0) { 
+        if ((pad_pressed & Triangle) == 0) {
             if ((pad_pressed & Cross) == 0) {
                 update_moby_anim_frame(&menu_moby[4]);
 
@@ -476,14 +511,14 @@ void vendor_PurchaseHandler()  // og function @ 0x16CC50
             else {
                 vendor.state = 3;
                 purchase_confirmed = 1;
-                set_moby_animation(&menu_moby[4], 0, (u64)*(u8*)(*(int*)&(menu_moby[4].p_class)->type + 0x10) - 1, 8);
+                set_moby_animation(&menu_moby[4], 0, (u64) * (u8*)(*(int*)&(menu_moby[4].p_class)->type + 0x10) - 1, 8);
                 post_update_moby(&menu_moby[4]);
             }
         }
         else {
             vendor.state = 3;
             purchase_confirmed = 0;
-            set_moby_animation(&menu_moby[4], 0, (u64)*(u8*)(*(int*)&(menu_moby[4].p_class)->type + 0x10) - 1, 1);
+            set_moby_animation(&menu_moby[4], 0, (u64) * (u8*)(*(int*)&(menu_moby[4].p_class)->type + 0x10) - 1, 1);
             post_update_moby(&menu_moby[4]);
         }
     }
@@ -563,7 +598,12 @@ static char* CUSTOM_ITEM_SCROLL_MSGS[] = {
 
 extern "C" SHK_HOOK(void, vendor_SetScrollText_hook, char*);
 void vendor_SetScrollText(char* text) // @ 0x16BC20
-{ 
+{
+    if (USE_OLD_VENDOR_BEHAVIOUR) {
+        SHK_CALL_HOOK(vendor_SetScrollText_hook, text);
+        return;
+    }
+
     // Override all scrolling messages with custom ones since it'll otherwise show garbage.
     int random = random_int(CUSTOM_MSG_CNT);
     text = (char*)CUSTOM_ITEM_SCROLL_MSGS[random];
@@ -571,30 +611,7 @@ void vendor_SetScrollText(char* text) // @ 0x16BC20
     SHK_CALL_HOOK(vendor_SetScrollText_hook, text);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-
-// Remove this.
-// TODO: Implement this for the server.
-
-
-// Chicken moby is probably the only reliable moby to place in the vendor as it is on every level.
-static CUSTOM_VENDOR_ITEM CUSTOM_ITEMS_TEST[] = {
-//    item  icon name    moby bolts  discount.
-    { 0x24, 117, 0x4E74, 270,  1000,  800 },   // ZOOMERATOR
-    { 0x25, 118, 0x4E75, 270,  2500,  2000 },  // RARITANIUM
-    { 0x26, 119, 0x4E77, 270,  5000,  4000 },  // CODEBOT
-    { 0x27, 120, 0x4E73, 270,  10000, 8000 },  // PERSUADER
-    { 0x28, 10,  0x4E9F, 270, 2000,  9999 },   // GOLD BOLT 
-    { 0x29, 217, 0x4EDC, 750,  1000,  67},     // KALEBO III INFOBOT TEST.
-    { 0x2a, 134, 0x51BC, 270,  1666,  1337 }   // fish / plumber test.
-};
-
-static void setup_custom_item_list() {
-    for (int i = 0; i < (int)(sizeof(CUSTOM_ITEMS_TEST) / sizeof(CUSTOM_ITEMS_TEST[0])); i++)
-        add_custom_vendor_item_def(&CUSTOM_ITEMS_TEST[i]);
-}
-
-///////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////
 
 void vendor_init() {
     setup_custom_item_list();
