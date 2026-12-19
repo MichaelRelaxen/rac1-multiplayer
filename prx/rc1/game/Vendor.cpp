@@ -11,10 +11,10 @@ using namespace vendor_game;
 typedef struct CUSTOM_VENDOR_ITEM {
     int idx;
     int icon;
-    int helpid;
     int oClass;
     int baseprice;
     int discount;
+    char string[32];
 } CUSTOM_VENDOR_ITEM;
 
 // Only 12 items in the vendor registry table, so we only register 12 custom items.
@@ -43,10 +43,34 @@ int add_custom_vendor_item_def(CUSTOM_VENDOR_ITEM* customItem) {
     CustomItems[CustomCnt++] = *customItem;
     return 1;
 }
+// TEST ITEMS: Remove this.
+// TODO: Implement this for the server.
+
+// Chicken moby is probably the only reliable moby to place in the vendor as it is on every level.
+static CUSTOM_VENDOR_ITEM CUSTOM_ITEMS_TEST[] = {
+//    item  icon moby  bolts  discount.
+    { 0x24, 117, 270,  1000,  800,  "Zoomerator 6700" }, 
+    { 0x25, 118, 270,  2500,  2000, "Raritanium" },
+    { 0x26, 119, 270,  5000,  4000, "Codebot" },
+    { 0x27, 120, 270,  10000, 8000, "Persuader" },
+    { 0x28, 10,  270,  2000,  9999, "Gold Bolt 37" },
+    { 0x29, 217, 270,  1000,  67,   "Kalebo III Infobot"},
+    { 0x2a, 134, 270,  1666,  1337, "Fish" }
+};
+
+static void setup_custom_item_list() {
+    for (int i = 0; i < (int)(sizeof(CUSTOM_ITEMS_TEST) / sizeof(CUSTOM_ITEMS_TEST[0])); i++)
+        add_custom_vendor_item_def(&CUSTOM_ITEMS_TEST[i]);
+}
+
+///////////////////////////////////////////////////////////////////////////////
+
+int USE_OLD_VENDOR_BEHAVIOUR = 0;
 
 //-----------------------------------------------------------------------------------------
 // new functions written into the replacements.
 
+// If this function returns false, then anything that calls the vendhack hooks should default to original behavior.
 static CUSTOM_VENDOR_ITEM* vendhack_get_custom_item(int item) {
     if (item < 0x24) // 0x23 is the last "real" item in the list.
         return 0; 
@@ -71,11 +95,8 @@ static int vendhack_get_icon_frame(int item, int frame) {
 static char* vendhack_get_item_name(int item) {
     CUSTOM_VENDOR_ITEM* customItem = vendhack_get_custom_item(item);
 
-    if (customItem) 
-        return msg_string(customItem->helpid); 
-        // TODO:
-        // This could probably be changed to allow for fully custom strings,
-        // but I don't know how that would work with the server stuff.
+    if (customItem)
+        return customItem->string;
 
     return msg_string(gadgets[item].nameHelpId);
 }
@@ -105,7 +126,7 @@ static void vendhack_purchase(int item) {
             break;
 
         if ((purchasable_vendor_items[i] & 0x3F) == item) {
-            purchasable_vendor_items[i] = item | 0x40;
+            purchasable_vendor_items[i] = item | 0x40; // 0x40 is bit for "purchased"
             break;
         }
     }
@@ -116,14 +137,14 @@ static void vendhack_purchase(int item) {
 //-----------------------------------------------------------------------------------------
 // reimplementations.
 
-extern "C" {
-
-
-
-    
-SHK_HOOK(void, vendor_SpawnPreviewMoby_hook);
+extern "C" SHK_HOOK(void, vendor_SpawnPreviewMoby_hook);
 void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
 { 
+    if(USE_OLD_VENDOR_BEHAVIOUR) {
+        SHK_CALL_HOOK(vendor_SpawnPreviewMoby_hook);
+        return;
+    }
+
     Moby* menuMoby = vendor.pMenuMoby;
 
     int item = vendor.rows[vendor.selectedIndex].item;
@@ -233,9 +254,14 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
 ///////////////////////////////////////////////////////////////////////////////
 
 
-SHK_HOOK(void, vendor_DrawWeaponIcons_hook);
+extern "C" SHK_HOOK(void, vendor_DrawWeaponIcons_hook);
 void vendor_DrawWeaponIcons() // og function @ 0x17007C
 { 
+    if(USE_OLD_VENDOR_BEHAVIOUR) {
+        SHK_CALL_HOOK(vendor_DrawWeaponIcons_hook);
+        return;
+    }
+
     // Non scroll state
     if(vendor.row_count < 8) {
         int selectedX = vendor.selectedIndex * 0x38;
@@ -298,7 +324,6 @@ void vendor_DrawWeaponIcons() // og function @ 0x17007C
                 xpos += 0x38;
             } while(idx < 9);
         }
-    }
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -315,9 +340,14 @@ static void formatBolts(char* buff, int price)
 
 #define PRICE_TBL_SELECTED vendor_price_table[vendor.rows[vendor.selectedIndex].item]
 
-SHK_HOOK(void, vendor_DrawWeaponStrings_hook);
+extern "C" SHK_HOOK(void, vendor_DrawWeaponStrings_hook);
 void vendor_DrawWeaponStrings() // original function @ 0x170490
 { 
+    if(USE_OLD_VENDOR_BEHAVIOUR) {
+        SHK_CALL_HOOK(vendor_DrawWeaponStrings_hook);
+        return;
+    }
+
     char pricebuff[128];
 
     Moby* menuMoby = vendor.pMenuMoby;
@@ -410,6 +440,11 @@ void vendor_DrawWeaponStrings() // original function @ 0x170490
 extern "C" SHK_HOOK(void, vendor_PurchaseHandler_hook);
 void vendor_PurchaseHandler()  // og function @ 0x16CC50
 {
+    if(USE_OLD_VENDOR_BEHAVIOUR) {
+        SHK_CALL_HOOK(vendor_PurchaseHandler_hook);
+        return;
+    }
+
     if (vendor.state == 0)
         return;
 
@@ -564,6 +599,11 @@ static char* CUSTOM_ITEM_SCROLL_MSGS[] = {
 extern "C" SHK_HOOK(void, vendor_SetScrollText_hook, char*);
 void vendor_SetScrollText(char* text) // @ 0x16BC20
 { 
+    if(USE_OLD_VENDOR_BEHAVIOUR) {
+        SHK_CALL_HOOK(vendor_SetScrollText_hook, text);
+        return;
+    }
+    
     // Override all scrolling messages with custom ones since it'll otherwise show garbage.
     int random = random_int(CUSTOM_MSG_CNT);
     text = (char*)CUSTOM_ITEM_SCROLL_MSGS[random];
@@ -571,30 +611,7 @@ void vendor_SetScrollText(char* text) // @ 0x16BC20
     SHK_CALL_HOOK(vendor_SetScrollText_hook, text);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-
-// Remove this.
-// TODO: Implement this for the server.
-
-
-// Chicken moby is probably the only reliable moby to place in the vendor as it is on every level.
-static CUSTOM_VENDOR_ITEM CUSTOM_ITEMS_TEST[] = {
-//    item  icon name    moby bolts  discount.
-    { 0x24, 117, 0x4E74, 270,  1000,  800 },   // ZOOMERATOR
-    { 0x25, 118, 0x4E75, 270,  2500,  2000 },  // RARITANIUM
-    { 0x26, 119, 0x4E77, 270,  5000,  4000 },  // CODEBOT
-    { 0x27, 120, 0x4E73, 270,  10000, 8000 },  // PERSUADER
-    { 0x28, 10,  0x4E9F, 270, 2000,  9999 },   // GOLD BOLT 
-    { 0x29, 217, 0x4EDC, 750,  1000,  67},     // KALEBO III INFOBOT TEST.
-    { 0x2a, 134, 0x51BC, 270,  1666,  1337 }   // fish / plumber test.
-};
-
-static void setup_custom_item_list() {
-    for (int i = 0; i < (int)(sizeof(CUSTOM_ITEMS_TEST) / sizeof(CUSTOM_ITEMS_TEST[0])); i++)
-        add_custom_vendor_item_def(&CUSTOM_ITEMS_TEST[i]);
-}
-
-///////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////
 
 void vendor_init() {
     setup_custom_item_list();
