@@ -256,16 +256,16 @@ void vendor_SpawnPreviewMoby() // og function @ 0x16C6B8
     set_moby_lights(&menuMoby[1], 0x202020, 0xe, 0xe, 0);
 
 
-    int fuckassOclass = *(int*)(0x739240 + item * 0x40);
+    int idk_oclass = *(int*)(0x739240 + item * 0x40);
 
     // vendor hack entry ---------------------------------------
     if(customItem)
-        fuckassOclass = 0;
+        idk_oclass = 0;
     // ---------------------------------------------------------
 
     // MENU MOBY 2: ?????????????
-    if(fuckassOclass != 0) {
-        init_moby(&menuMoby[2], fuckassOclass);
+    if(idk_oclass != 0) {
+        init_moby(&menuMoby[2], idk_oclass);
         menuMoby[2].draw_distance = 0x40;
         post_update_moby(&menuMoby[2]);
         set_moby_lights(&menuMoby[2], 0x202020, 0xe,0xe,0);
@@ -646,10 +646,14 @@ void vendor_SetScrollText(char* text) // @ 0x16BC20
         SHK_CALL_HOOK(vendor_SetScrollText_hook, text);
         return;
     }
-    
-    // Override all scrolling messages with custom ones since it'll otherwise show garbage.
-    int random = random_int(CUSTOM_MSG_CNT);
-    text = (char*)CUSTOM_ITEM_SCROLL_MSGS[random];
+
+    int item = vendor.rows[vendor.selectedIndex].item;
+    CUSTOM_VENDOR_ITEM* customItem = vendhack_get_custom_item(item);
+    if(customItem) {
+        // Override scrolling messages with custom ones since it'll otherwise show garbage.
+        int random = random_int(CUSTOM_MSG_CNT);
+        text = (char*)CUSTOM_ITEM_SCROLL_MSGS[random];
+    }
 
     SHK_CALL_HOOK(vendor_SetScrollText_hook, text);
 }
